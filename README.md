@@ -20,6 +20,8 @@ Course project · 4-SRC-10-804 Scientific Research and Communication · Central 
 
 ---
 
+> **Short guide to every experiment, the results and how to re-run them:** [EXPERIMENTS.md](EXPERIMENTS.md) · all results at once: `python scripts/show_results.py`
+
 ## Contents
 
 1. [What this project does](#1-what-this-project-does)
