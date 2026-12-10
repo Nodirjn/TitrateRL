@@ -9,8 +9,8 @@ Proposal Table XI. Week 12 is a schedule buffer.
 | 7–8 | PPO with R1–R3 (shield off, 5 seeds); reward selection and power check (**gate G2**); start shielded PPO-R★; **M2 `v0.2-agents`** | A. Abdusattarov; N. Khabibullaev; B. Uchqunov | ✅ 15 runs × 10⁶ days; R★ = R1 (5 seeds) |
 | 9–10 | Evaluation pipeline with CRN, statistics, dashboard v1; shielded PPO-R★ (5 seeds); Should-tier runs; RQ1 test-cohort evaluation (**O1**) | N. Khabibullaev; A. Abdusattarov; I. Abralov; B. Uchqunov | ✅ pipeline, statistics, dashboard; shielded PPO-R★ 5 seeds; RQ1 (H1 supported) |
 | 11–12 | Full test-cohort evaluation (**O2**, end of Week 11); packaging and dashboard finalization; buffer; **M3 `v0.3-eval`** | N. Khabibullaev; B. Uchqunov; A. Abdusattarov, I. Abralov | ✅ full test-cohort evaluation done ([results](results/full_protocol.md)); H2 not supported |
-| 13 | RQ3 analyses (correlation, dose behavior, generalization gap) (**O3**); Could tier only if M3 on time | N. Khabibullaev, A. Abdusattarov; I. Abralov; B. Uchqunov | ⏳ |
-| 14 | Final report, README, user guide, model card, presentation; **M4 `v1.0-mvp`** | all | ⏳ |
+| 13 | RQ3 analyses (correlation, dose behavior, generalization gap) (**O3**); Could tier only if M3 on time | N. Khabibullaev, A. Abdusattarov; I. Abralov; B. Uchqunov | ✅ [report](results/week13/report.md) |
+| 14 | Final report, README, user guide, model card, presentation; **M4 `v1.0-mvp`** | all | ✅ paper in [docs/paper](paper/), tag `v1.0-mvp` |
 
 ## Scope tiers (proposal Table X)
 

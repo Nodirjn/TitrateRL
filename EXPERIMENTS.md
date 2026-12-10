@@ -67,7 +67,8 @@ patients miss injections. With 15 % missed injections V4 passes.
 
 - **H1 supported:** R3 removes lows (0.5 % → 0.0 %) at a TIR cost of 4.0 pp.
 - **H2 not supported:** the agent is significantly better (+2.2 to +3.8 pp, p < 0.001) and as safe, but the gain is below the 5 pp we set as clinically meaningful.
-- **H3 not supported:** ρ = −0.18, p = 0.17.
+- **H3 not supported:** ρ = −0.18, p = 0.17. At the same fasting glucose the agent raises the dose by similar amounts for insulin-resistant and insulin-sensitive patients (no explicit personalization); it titrates much faster than the rules (target reached in 22 vs 26–40 days).
+- **Generalization:** test vs training patients differ by only −0.3 pp TIR, so no overfitting to the training patients.
 - **Robustness:** with missed injections the RL advantage disappears; agents without the shield leave 17–37 % of patients above the hypoglycemia targets, the shielded agent keeps **all** patients within them.
 
 **One sentence:** RL beats guideline rules by 2–4 points of time in range with very little
@@ -120,7 +121,8 @@ about 15 CPU-hours, so the trained agents are saved in `models/full/`.
 | 20 trained agents | `models/full/` |
 | Experiment settings (YAML) | `configs/train/`, `configs/eval/` |
 | Source code | `src/titraterl/` (simulation, cohort, envs, policies, training, evaluation, validation) |
-| Paper draft | `docs/course/TitrateRL_Week10.tex` |
+| RQ3 analyses: dose behaviour by insulin sensitivity, generalization gap | `docs/results/week13/report.md` (`python scripts/week13_analysis.py`, ~25 min) |
+| **Final paper** | `docs/paper/TitrateRL_paper.pdf` (source `.tex` next to it) |
 
 ---
 

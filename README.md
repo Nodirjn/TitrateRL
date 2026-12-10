@@ -70,7 +70,9 @@ can titrate faster and more safely than these clinical rules. It provides:
 
 **Week 11 — System Testing and Evaluation.** The software for every MVP feature is implemented
 and passes 11 of 12 system tests ([docs/testing/system_test_report.md](docs/testing/system_test_report.md)).
-**Week 12 — full protocol.** All 20 PPO runs (R1, R2, R3 and shielded R★ = R1; five seeds,
+**Status: v1.0 (Week 14).** Study complete; final paper in [docs/paper/TitrateRL_paper.pdf](docs/paper/TitrateRL_paper.pdf); RQ3 analyses in [docs/results/week13/](docs/results/week13/report.md).
+
+**Full protocol.** All 20 PPO runs (R1, R2, R3 and shielded R★ = R1; five seeds,
 10⁶ days each) are trained and evaluated on the 30 held-out test patients
 ([docs/results/full_protocol.md](docs/results/full_protocol.md)).
 
