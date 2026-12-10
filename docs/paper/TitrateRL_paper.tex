@@ -74,9 +74,64 @@ and not intended for clinical use.
 \end{abstract}
 
 \begin{IEEEkeywords}
-reinforcement learning, Type 2 diabetes, basal insulin titration, in silico simulation, safe
-reinforcement learning, Gymnasium
+reinforcement learning, proximal policy optimization, safe reinforcement learning, Type 2
+diabetes, basal insulin titration, insulin glargine, hypoglycemia, continuous glucose monitoring,
+in silico simulation, virtual patients
 \end{IEEEkeywords}
+
+
+\begin{table}[!t]
+\centering
+\caption{Nomenclature: abbreviations, medical terms, symbols and units}
+\label{tab:nomenclature}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{2.05cm}p{6.15cm}@{}}
+\toprule
+\multicolumn{2}{@{}l}{\textit{Abbreviations}} \\
+CGM & continuous glucose monitoring (sensor reading every 5~min) \\
+CI & confidence interval (95\%, bootstrap) \\
+CRN & common random numbers (same meals and noise for every policy) \\
+CV & coefficient of variation of glucose (SD/mean) \\
+DQN & deep Q-network (RL algorithm) \\
+FPG & fasting plasma glucose (morning, before breakfast) \\
+GMI & glucose management indicator (estimated HbA1c from mean CGM) \\
+HbA1c & glycated hemoglobin (long-term glucose marker) \\
+LBGI, HBGI & low and high blood glucose risk indices (Kovatchev) \\
+MDP & Markov decision process \\
+ODE & ordinary differential equation \\
+PPO & proximal policy optimization (RL algorithm) \\
+RK4 & fourth-order Runge--Kutta integration method \\
+RL & reinforcement learning \\
+RQ, SO, H & research question, specific objective, hypothesis \\
+SMBG & self-monitored blood glucose (finger-stick test) \\
+T2D & Type~2 diabetes \\
+TIR & time in range, \% of time with glucose 70--180~mg/dL \\
+TBR$_{<70}$, TBR$_{<54}$ & time below range, \% of time below 70 / 54~mg/dL \\
+TAR$_{>180}$, TAR$_{>250}$ & time above range, \% of time above 180 / 250~mg/dL \\
+B0--B3 & fixed dose, AT.LANTUS, Treat-to-Target, INSIGHT (clinical rules) \\
+\midrule
+\multicolumn{2}{@{}l}{\textit{Medical terms}} \\
+Basal insulin & long-acting insulin given once daily (here glargine) \\
+Titration & stepwise adjustment of the dose until the glucose target is met \\
+Hypoglycemia & low blood glucose: level~1 $<$70, level~2 $<$54~mg/dL \\
+Overbasalization & basal dose $>$0.5~U/kg, a marker of excessive basal insulin \\
+Insulin sensitivity & how strongly glucose falls for a given amount of insulin \\
+Adherence & taking the injection as prescribed; a missed injection is non-adherence \\
+\midrule
+\multicolumn{2}{@{}l}{\textit{Symbols and units}} \\
+$\rho_{SI}$, $\rho_\beta$ & patient factors for insulin sensitivity and $\beta$-cell function \\
+R1, R2, R3, R$^\star$ & reward functions; R$^\star$ is the reward selected on validation \\
+$\lambda$ & weight of the hypoglycemia penalty in R3 \\
+$\Delta$TIR & TIR of the primary policy minus TIR of a comparator \\
+$\bar G$ & mean glucose (mg/dL) \\
+$\rho$, $p$, $\alpha$ & Spearman correlation, $p$-value, significance level (0.05) \\
+U, U/kg & insulin units; units per kilogram of body weight \\
+mg/dL & glucose concentration, milligrams per decilitre \\
+pp & percentage points (difference between two percentages) \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 % =====================================================================================
 \section{Introduction}
