@@ -80,8 +80,15 @@ keeps dosing safe.
 Add Interpreter → Virtualenv* (Python 3.11 or newer) → open the **Terminal** tab at the bottom and run:
 
 ```bash
+python -m pip install --upgrade pip
 pip install -e ".[dev,dashboard]"
 pip install simglucose            # optional: enables the 6 cross-check tests
+```
+
+**Intel Mac (x86_64)?** The newest PyTorch for Intel Macs is 2.2.2, so install with version limits instead:
+
+```bash
+pip install -c constraints-macos-intel.txt -e ".[dev,dashboard]"
 ```
 
 Then, in the PyCharm Terminal:

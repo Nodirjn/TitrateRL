@@ -1,0 +1,7 @@
+# Version limits for Intel (x86_64) Macs, where the newest PyTorch wheel is 2.2.2 (built for NumPy 1.x).
+# Use: pip install -c constraints-macos-intel.txt -e ".[dev,dashboard]"
+torch==2.2.2
+numpy<2
+numba==0.60.0
+llvmlite==0.43.0
+pyarrow<21
