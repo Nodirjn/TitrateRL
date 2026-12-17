@@ -100,22 +100,36 @@ def fig_dose(out: Path) -> None:
         print(f"  {name:<36} TIR {100 * m['maintenance_tir']:5.1f} %  TBR<70 {100 * m['full_tbr70']:5.2f} %")
 
 
+# name, format for the real value, scale text, lo, hi.  lo/hi are the bounds used by
+# titraterl.envs.observation._scale, so real = lo + scaled * (hi - lo).
 LABELS = {
-    "fasting_smbg": ("Morning finger-stick", "{:.0f} mg/dL", 0, 400),
-    "dose_per_kg": ("Dose per body weight", "{:.2f} U/kg", 0, 1),
-    "applied_change": ("Yesterday's dose change", "{:+.0f} U", -10, 10),
-    "cgm_tir": ("Time in range 70-180", "{:.0%}", 0, 1),
-    "cgm_tbr70": ("Time below 70", "{:.0%}", 0, 1),
-    "cgm_tar180": ("Time above 180", "{:.0%}", 0, 1),
-    "cgm_mean": ("Mean sensor glucose", "{:.0f} mg/dL", 0, 400),
-    "cgm_cv": ("Glucose variability (CV)", "{:.0%}", 0, 1),
-    "hypo_events_72h": ("Low events, last 72 h", "{:.0f}", 0, 5),
-    "body_weight": ("Body weight", "{:.0f} kg", 50, 150),
-    "time_fraction": ("Part of the 24 weeks done", "{:.0%}", 0, 1),
+    "fasting_smbg": ("Morning finger-stick", "{:.0f} mg/dL", "0 - 400 mg/dL", 0, 400),
+    "dose_per_kg": ("Dose per body weight", "{:.2f} U/kg", "0 - 1 U/kg", 0, 1),
+    "applied_change": ("Yesterday's dose change", "{:+.0f} U", "-10 - +10 U", -10, 10),
+    "cgm_tir": ("Time in range 70-180", "{:.0%}", "0 - 100 %", 0, 1),
+    "cgm_tbr70": ("Time below 70", "{:.0%}", "0 - 100 %", 0, 1),
+    "cgm_tar180": ("Time above 180", "{:.0%}", "0 - 100 %", 0, 1),
+    "cgm_mean": ("Mean sensor glucose", "{:.0f} mg/dL", "0 - 400 mg/dL", 0, 400),
+    "cgm_cv": ("Glucose variability (CV)", "{:.0%}", "0 - 100 %", 0, 1),
+    "hypo_events_72h": ("Low events, last 72 h", "{:.0f} lows", "0 - 5 lows", 0, 5),
+    "body_weight": ("Body weight", "{:.0f} kg", "50 - 150 kg", 50, 150),
+    "time_fraction": ("Part of the 24 weeks done", "day {:.0f}", "0 - 168 days", 0, 168),
 }
+# Rows whose underlying quantity can fall outside the scaling bounds, so a scaled 0.00
+# or 1.00 means the value was clipped rather than exactly at the bound.
+CAN_SATURATE = {"fasting_smbg", "applied_change", "cgm_mean", "hypo_events_72h", "body_weight"}
 
 
-def fig_observation(out: Path, day: int = 60) -> None:
+def real_value(feature: str, scaled: float) -> str:
+    fmt, _, lo, hi = LABELS[feature][1:]
+    txt = fmt.format(lo + scaled * (hi - lo))
+    if feature in CAN_SATURATE and (scaled <= 1e-6 or scaled >= 1 - 1e-6):
+        return ("\u2264 " if scaled <= 1e-6 else "\u2265 ") + txt
+    return txt
+
+
+def observation_matrix(day: int = 60) -> np.ndarray:
+    """The 33 inputs the trained agent receives on ``day``, as features x 3 days."""
     cohort = default_cohort()
     patient = next(p for p in cohort.split("test") if p.patient_id == PATIENT)
     model = ROOT / "models" / "full" / "ppo_rstar_shield_s0" / "best_model.zip"
@@ -129,47 +143,71 @@ def fig_observation(out: Path, day: int = 60) -> None:
         return original_act(obs, info)
 
     policy.act = spy  # type: ignore[method-assign]
-    res = run_episode(policy, cohort, patient, seed=SEED)
-    obs = seen[day].reshape(3, len(FULL_FEATURES)).T  # features x days, oldest first
+    run_episode(policy, cohort, patient, seed=SEED)
+    return seen[day].reshape(3, len(FULL_FEATURES)).T  # features x days, oldest first
 
+
+def draw_observation(obs: np.ndarray, out: Path, day: int = 60) -> None:
     cmap = LinearSegmentedColormap.from_list("t", ["#FFFFFF", "#9FD6D2", "#0E7C86"])
-    fig, ax = plt.subplots(figsize=(9.2, 3.5))
+    fig, ax = plt.subplots(figsize=(8.2, 4.3))
     ax.imshow(obs, cmap=cmap, vmin=0, vmax=1, aspect="auto")
-    ax.set_xticks([0, 1, 2], ["3 days ago", "2 days ago", "yesterday"], fontsize=10, color=INK)
+    ax.set_xticks([0, 1, 2], ["3 days ago", "2 days ago", "yesterday"], fontsize=10.5, color=INK)
     ax.xaxis.set_ticks_position("top")
-    ax.set_yticks(range(len(FULL_FEATURES)), [LABELS[f][0] for f in FULL_FEATURES], fontsize=9.5, color=INK)
+    names = [LABELS[f][0] for f in FULL_FEATURES]
+    ax.set_yticks(range(len(FULL_FEATURES)), names, fontsize=10, color=INK)
     ax.tick_params(length=0)
     for sp in ax.spines.values():
         sp.set_visible(False)
-    for i in range(len(FULL_FEATURES)):
+    for i, feature in enumerate(FULL_FEATURES):
         for j in range(3):
             v = obs[i, j]
-            col = "#FFFFFF" if v > 0.55 else INK
-            ax.text(j, i, f"{v:.2f}", ha="center", va="center", fontsize=9, color=col)
-        fmt, lo, hi = LABELS[FULL_FEATURES[i]][1:]
-        ax.text(2.62, i, fmt.format(lo + obs[i, 2] * (hi - lo)), fontsize=9, color=MUTED, va="center")
-    ax.text(2.62, -0.75, "yesterday, real units", fontsize=9, color=MUTED, style="italic")
-    ax.set_xlim(-0.5, 4.2)
+            dark = v > 0.55
+            ax.text(
+                j, i - 0.17, f"{v:.2f}", ha="center", va="center", fontsize=10.5,
+                color="#FFFFFF" if dark else INK, fontweight="bold",
+            )
+            ax.text(
+                j, i + 0.22, real_value(feature, v), ha="center", va="center",
+                fontsize=8, color="#DCEFEE" if dark else MUTED,
+            )
+        ax.text(2.58, i, LABELS[feature][2], fontsize=9, color=MUTED, va="center")
+    ax.text(2.58, -0.8, "scaled from", fontsize=9, color=MUTED, style="italic")
+    ax.set_xlim(-0.5, 4.05)
     ax.set_title(
-        f"One observation: 11 daily numbers x 3 days = 33 inputs  (patient {PATIENT}, day {day})",
+        f"11 daily numbers x 3 days = 33 inputs   (patient {PATIENT}, day {day})\n"
+        "bold = the 0-1 value the network receives,  grey = the same number in real units",
         fontsize=10.5,
         color=INK,
-        pad=28,
+        pad=24,
     )
     fig.tight_layout()
     fig.savefig(out / "observation_example.png", dpi=200)
     plt.close(fig)
-    rec = res.records[day]
-    print(f"  observation day {day}: fasting {rec.fasting_smbg:.0f} mg/dL, dose {rec.dose_u:.0f} U")
+    real = [real_value(f, obs[i, 2]) for i, f in enumerate(FULL_FEATURES)]
+    print(f"  observation day {day}, yesterday column: {', '.join(real)}")
+
+
+def fig_observation(out: Path, day: int = 60, cache: Path | None = None) -> None:
+    if cache is not None and cache.exists():
+        obs = np.load(cache)
+    else:
+        obs = observation_matrix(day)
+        if cache is not None:
+            np.save(cache, obs)
+    draw_observation(obs, out, day)
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, default=ROOT / "docs" / "results" / "figures")
+    ap.add_argument("--only", choices=("all", "dose", "observation"), default="all")
+    ap.add_argument("--cache", type=Path, help="reuse/store the recorded observation (.npy)")
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
-    fig_dose(args.out)
-    fig_observation(args.out)
+    if args.only in ("all", "dose"):
+        fig_dose(args.out)
+    if args.only in ("all", "observation"):
+        fig_observation(args.out, cache=args.cache)
     print(f"wrote figures to {args.out}")
 
 
