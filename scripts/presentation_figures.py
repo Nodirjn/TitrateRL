@@ -16,14 +16,14 @@ import matplotlib
 import numpy as np
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-from matplotlib.colors import LinearSegmentedColormap  # noqa: E402
+import matplotlib.pyplot as plt
+from matplotlib.colors import LinearSegmentedColormap
 
-from titraterl.cohort import default_cohort  # noqa: E402
-from titraterl.envs.observation import FULL_FEATURES  # noqa: E402
-from titraterl.evaluation import run_episode  # noqa: E402
-from titraterl.policies import FixedDose, TreatToTarget  # noqa: E402
-from titraterl.policies.sb3 import SB3Policy  # noqa: E402
+from titraterl.cohort import default_cohort
+from titraterl.envs.observation import FULL_FEATURES
+from titraterl.evaluation import run_episode
+from titraterl.policies import FixedDose, TreatToTarget
+from titraterl.policies.sb3 import SB3Policy
 
 ROOT = Path(__file__).resolve().parents[1]
 TEAL, ORANGE, NAVY = "#0E7C86", "#E4572E", "#3D5A80"
@@ -144,14 +144,17 @@ def fig_observation(out: Path, day: int = 60) -> None:
     for i in range(len(FULL_FEATURES)):
         for j in range(3):
             v = obs[i, j]
-            ax.text(j, i, f"{v:.2f}", ha="center", va="center", fontsize=9, color="#FFFFFF" if v > 0.55 else INK)
+            col = "#FFFFFF" if v > 0.55 else INK
+            ax.text(j, i, f"{v:.2f}", ha="center", va="center", fontsize=9, color=col)
         fmt, lo, hi = LABELS[FULL_FEATURES[i]][1:]
         ax.text(2.62, i, fmt.format(lo + obs[i, 2] * (hi - lo)), fontsize=9, color=MUTED, va="center")
     ax.text(2.62, -0.75, "yesterday, real units", fontsize=9, color=MUTED, style="italic")
     ax.set_xlim(-0.5, 4.2)
     ax.set_title(
         f"One observation: 11 daily numbers x 3 days = 33 inputs  (patient {PATIENT}, day {day})",
-        fontsize=10.5, color=INK, pad=28,
+        fontsize=10.5,
+        color=INK,
+        pad=28,
     )
     fig.tight_layout()
     fig.savefig(out / "observation_example.png", dpi=200)
