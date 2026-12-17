@@ -3,7 +3,19 @@
 All notable changes are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow the milestone tags.
 
-## [Unreleased] — Week 12: full protocol and test-cohort evaluation
+## [1.0.0] — 2026-12-11 — M4 `v1.0-mvp`: Week 13 analyses and final paper
+
+### Added
+- `scripts/week13_analysis.py` and `docs/results/week13/`: RQ3 analyses (outcomes by insulin-sensitivity
+  tertile, dose change at matched fasting glucose with bootstrap CIs, train/validation/test
+  generalization gap) and secondary outcomes (time to target, dose burden, overbasalization, shield rate).
+- Final IMRaD paper with Results, Discussion, Limitations, Conclusion and Abstract (`docs/paper/`).
+- `EXPERIMENTS.md` guide and `scripts/show_results.py`; Intel Mac support (`constraints-macos-intel.txt`).
+
+### Changed
+- Model card, README and roadmap updated with final results; package version 1.0.0.
+
+## Week 12: full protocol and test-cohort evaluation
 
 ### Added
 - `scripts/run_protocol.py`: resumable training queue for phases 1–2 (20 PPO runs, 5 seeds).

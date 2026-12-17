@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "titraterl"
-version = "0.1.0.dev0"
+version = "1.0.0"
 description = "Simulation-based reinforcement learning for personalized basal insulin titration in Type 2 diabetes (in silico research software)."
 readme = "README.md"
 requires-python = ">=3.10"
